@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from app import database, main, supervisor
 from app.market_data import MarketDataError
+from app.schemas import AnomalyEvent, SourceInformation
 
 
 @pytest.fixture
@@ -285,6 +286,43 @@ def test_supervised_report_includes_conflicts_reported_by_risk_agent(
     assert "Risk agent identified a mixed signal." in response.json()[
         "conflicting_findings"
     ]
+
+
+def test_supervised_research_persists_anomaly_source_urls(api_client, monkeypatch):
+    build_anomaly_analysis = supervisor.build_anomaly_analysis
+
+    def analysis_with_linked_news(data):
+        analysis = build_anomaly_analysis(data)
+        event = AnomalyEvent(
+            symbol=data["symbol"],
+            event_date=data["latest_price_date"],
+            anomaly_type="price_movement",
+            severity="moderate",
+            observed_value=0.2,
+            expected_value=0.01,
+            z_score=3.0,
+            explanation="An unusual historical price movement.",
+            related_news=[
+                SourceInformation(
+                    source="Example News",
+                    source_type="financial_news",
+                    url="https://example.com/market-event",
+                )
+            ],
+        )
+        return analysis.model_copy(update={"events": [event]})
+
+    monkeypatch.setattr(
+        supervisor, "build_anomaly_analysis", analysis_with_linked_news
+    )
+
+    response = api_client.post("/api/research", json={"symbol": "TEST"})
+
+    assert response.status_code == 200, response.text
+    timeline = api_client.get("/api/timeline/TEST")
+    assert timeline.status_code == 200
+    anomaly = next(item for item in timeline.json() if item["event_type"] == "anomaly")
+    assert anomaly["evidence"] == ["https://example.com/market-event"]
 
 
 def test_database_connection_translates_sqlite_placeholders_for_postgresql():

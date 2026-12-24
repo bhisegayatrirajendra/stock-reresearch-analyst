@@ -662,7 +662,11 @@ def build_timeline_events(report: ResearchReport) -> list[dict]:
                     "event_type": "anomaly",
                     "title": f"{anomaly.severity.title()} {anomaly.anomaly_type.replace('_', ' ')} anomaly",
                     "summary": anomaly.explanation,
-                    "evidence": [source.url for source in anomaly.related_news if source.url],
+                    "evidence": [
+                        str(source.url)
+                        for source in anomaly.related_news
+                        if source.url
+                    ],
                 }
             )
     return sorted(events, key=lambda event: event["event_date"])
