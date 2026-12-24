@@ -174,10 +174,14 @@ def create_session(user_id: int, response: Response) -> None:
         value=token,
         httponly=True,
         secure=SECURE_COOKIE,
-        samesite="lax",
+        samesite=_session_cookie_samesite(),
         max_age=SESSION_DAYS * 24 * 60 * 60,
         path="/",
     )
+
+
+def _session_cookie_samesite() -> str:
+    return "none" if SECURE_COOKIE else "lax"
 
 
 def get_session_user(request: Request) -> dict:
@@ -672,5 +676,11 @@ def logout(request: Request, response: Response) -> dict:
                 "DELETE FROM auth_sessions WHERE token_hash = ?",
                 (hash_session_token(token),),
             )
-    response.delete_cookie(key=SESSION_COOKIE, path="/", httponly=True, samesite="lax")
+    response.delete_cookie(
+        key=SESSION_COOKIE,
+        path="/",
+        httponly=True,
+        secure=SECURE_COOKIE,
+        samesite=_session_cookie_samesite(),
+    )
     return {"status": "ok"}

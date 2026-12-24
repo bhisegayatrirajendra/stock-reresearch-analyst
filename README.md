@@ -142,6 +142,91 @@ while calling `POST /api/research` to measure an authenticated end-to-end
 research request. This excludes browser rendering and cannot separate provider
 latency from application processing.
 
+## Deploy on Render for free (temporary database)
+
+Render currently offers free Static Sites, web services, and PostgreSQL, with
+important limits ([official free-plan details](https://render.com/docs/free)).
+A free web service sleeps after 15 minutes without traffic
+and can take about a minute to wake. A free PostgreSQL database is limited to
+1 GB, has no backups, and expires 30 days after creation; after a further
+14-day grace period, Render deletes it. Therefore this setup can demonstrate
+the full application at $0, but it cannot provide durable production data
+forever without paying for or migrating the database. Keep usage within the
+free quotas; if you need to avoid overage charges, do not add a payment method.
+
+### 1. Create Render PostgreSQL
+
+In Render, choose **New > PostgreSQL**, select **Free**, and select the same
+region you will use for the backend. When the database is ready, copy its
+**Internal Database URL**. Do not put it in GitHub or the frontend.
+
+The FastAPI app creates its PostgreSQL tables and records the
+`001_intelligence_layer` migration on startup. Do not execute the SQLite schema
+against PostgreSQL. The PostgreSQL schema reference is
+[`stock_research_postgresql_schema.sql`](./stock_research_postgresql_schema.sql).
+The existing local SQLite data is not migrated; the Render database starts
+empty.
+
+### 2. Create the FastAPI Web Service
+
+Choose **New > Web Service**, connect this repository, and use:
+
+| Render setting | Value |
+|---|---|
+| Name | `multi-agent-stock-research-api` (or another available name) |
+| Branch | `main` |
+| Root Directory | Leave blank (repository root) |
+| Runtime | Docker |
+| Dockerfile Path | `backend/Dockerfile` |
+| Docker Build Context Directory | `.` (repository root) |
+| Plan | Free |
+| Health Check Path | `/api/health` |
+| Build Command | Leave blank (Render builds the Dockerfile) |
+| Start Command | Leave blank (the Dockerfile starts Uvicorn) |
+
+Add these **Environment** variables to the backend service:
+
+| Key | Value |
+|---|---|
+| `STOCK_RESEARCH_DATABASE_URL` | The database's Internal Database URL from step 1 |
+| `JWT_SECRET_KEY` | A unique random secret of at least 32 bytes; create it in the Render dashboard |
+| `COOKIE_SECURE` | `true` (sets `Secure` and `SameSite=None` for HTTPS credentialed cross-origin requests) |
+| `CORS_ALLOWED_ORIGINS` | After step 3, the exact Static Site origin, e.g. `https://your-site.onrender.com`, without a trailing slash |
+
+Render sets `PORT` automatically. The backend Dockerfile listens on this port
+(default `10000`); do not set `PORT` in Render. Docker Compose explicitly uses
+port `8000` locally.
+
+### 3. Create the React Static Site
+
+Choose **New > Static Site**, connect the same repository, and set:
+
+| Render setting | Value |
+|---|---|
+| Branch | `main` |
+| Root Directory | `frontend` |
+| Build Command | `npm ci && npm run build` |
+| Publish Directory | `dist` |
+
+Add this build-time variable:
+
+| Key | Value |
+|---|---|
+| `VITE_API_URL` | The backend's public HTTPS URL, e.g. `https://multi-agent-stock-research-api.onrender.com`, without a trailing slash |
+
+After Render gives the Static Site its URL, set the backend
+`CORS_ALLOWED_ORIGINS` to exactly that HTTPS origin and redeploy the backend.
+Do not use `*`: the API allows credentialed requests. The frontend sends the
+session cookie, and `COOKIE_SECURE=true` sets an HTTPS-only `SameSite=None`
+cookie for credentialed requests between the separate Render origins. `VITE_API_URL`
+is public browser configuration, not a secret; never put credentials in any
+`VITE_*` variable. Changing it requires rebuilding the Static Site.
+
+When `VITE_API_URL` is unset, local Vite development still uses the `/api`
+proxy to `127.0.0.1:8000`. The Render Static Site does not use
+`frontend/Dockerfile` or `frontend/nginx.conf`; keep those files for the local
+Docker Compose setup.
+
 ## Container deployment
 
 The project includes a Docker Compose stack for the frontend, API, and

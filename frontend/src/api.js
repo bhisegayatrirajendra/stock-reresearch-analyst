@@ -1,7 +1,9 @@
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+
 export async function apiRequest(path, options = {}) {
   let response;
   try {
-    response = await fetch(path, {
+    response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
       credentials: "include",
       headers: {
@@ -11,7 +13,7 @@ export async function apiRequest(path, options = {}) {
     });
   } catch {
     throw new Error(
-      "Cannot reach the API server. Start FastAPI on http://127.0.0.1:8000 and try again.",
+      "Cannot reach the API server. Check the backend URL and try again.",
     );
   }
 
@@ -22,7 +24,7 @@ export async function apiRequest(path, options = {}) {
       data = JSON.parse(body);
     } catch {
       throw new Error(
-        `The API returned a non-JSON response (HTTP ${response.status}). Check the FastAPI terminal for the error.`,
+        `The API returned a non-JSON response (HTTP ${response.status}). Check the backend logs for the error.`,
       );
     }
   }
@@ -30,7 +32,7 @@ export async function apiRequest(path, options = {}) {
   if (!response.ok) {
     const message = data && typeof data.detail === "string"
       ? data.detail
-      : `The API returned HTTP ${response.status} without a JSON error. Check the FastAPI terminal.`;
+      : `The API returned HTTP ${response.status} without a JSON error. Check the backend logs.`;
     const error = new Error(message);
     error.status = response.status;
     throw error;
@@ -38,7 +40,7 @@ export async function apiRequest(path, options = {}) {
 
   if (data === null) {
     throw new Error(
-      `The API returned an empty response (HTTP ${response.status}). Check the FastAPI terminal.`,
+      `The API returned an empty response (HTTP ${response.status}). Check the backend logs.`,
     );
   }
 

@@ -523,6 +523,22 @@ def test_authentication_uses_signed_jwt_and_rejects_tampering(api_client):
     assert response.json()["detail"] == "Invalid or expired token"
 
 
+def test_secure_session_cookie_supports_https_cross_origin_frontend(
+    api_client, monkeypatch
+):
+    monkeypatch.setattr(main, "SECURE_COOKIE", True)
+
+    response = api_client.post(
+        "/api/auth/login",
+        json={"email": "analyst@example.com", "password": "research-pass-123"},
+    )
+
+    assert response.status_code == 200
+    cookie = response.headers["set-cookie"].lower()
+    assert "secure" in cookie
+    assert "samesite=none" in cookie
+
+
 def test_company_search_provider_failure_is_reported(api_client, monkeypatch):
     def fail_search(query):
         raise MarketDataError("Stock search is temporarily unavailable")

@@ -14,8 +14,8 @@
 | Citation checks | Partial | Integration tests check HTTPS source links and saved source records. Automated checks do not prove that an external article is still available or supports every statement. |
 | Request timing | Partial | API responses expose backend duration in `Server-Timing`; no load test or aggregate median/p95 has been recorded. |
 | Per-task cost measurement | Partial | No LLM is used (local deterministic agents were selected), so model API cost is zero; provider, hosting, and database costs are not measured. |
-| PostgreSQL and container deployment | Prepared | Docker Compose builds the frontend and backend, provisions PostgreSQL, persists its volume, and includes health checks. |
-| Public HTTPS deployment | Not performed | Compose was selected instead of Render. Docker is not installed in the current environment, so the Compose stack could not be built or started here. |
+| PostgreSQL and deployment configuration | Prepared | Docker Compose remains configured for local use; Render instructions now cover Static Site, Docker Web Service, PostgreSQL, environment variables, and health checks. |
+| Public HTTPS deployment | Not performed | Render account access is unavailable here. Free Render PostgreSQL expires after 30 days, so this is not durable free production storage. Docker is not installed here to validate the local Compose stack. |
 
 ## Requirements still incomplete
 
@@ -32,9 +32,9 @@
   whether each source supports each factual claim.
 - **Evaluation and deployment:** Request timing is available, but no measured
   benchmark, aggregate task-completion/cost report, browser E2E suite, or
-  public deployment is provided. Compose is prepared for local deployment;
-  production HTTPS, hosted PostgreSQL operations, backups, and monitoring
-  remain deployment work.
+  public deployment is provided. Render free PostgreSQL is temporary and has
+  no backups; durable hosted PostgreSQL, backups, and monitoring remain
+  deployment work.
 
 ## Validation evidence
 
@@ -44,7 +44,7 @@ Run the backend suite from `backend/`:
 python -m pytest -q
 ```
 
-Latest local run: **52 passed**.
+Latest local run: **53 passed**.
 
 The suite includes hand-calculated expected values for moving averages,
 RSI/MACD, volatility, drawdown, VaR, Sharpe ratio, and financial ratios. API
