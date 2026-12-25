@@ -22,6 +22,7 @@ button { cursor: pointer; }
 .brand, .mobile-brand { display: flex; align-items: center; gap: 11px; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: -.3px; }
 .brand-mark { width: 35px; height: 35px; border: 1px solid rgba(255,255,255,.35); border-radius: 11px; display: grid; place-items: center; font: 800 17px Manrope, sans-serif; color: #fff; }
 .brand-mark span { color: #70d09d; }
+.brand-mark-chart { border: 0; background: #153c30; padding: 5px; }
 .story-content { width: 100%; max-width: 520px; margin: auto; padding: 48px 0 42px; position: relative; }
 .eyebrow { color: #70d09d; font-size: 10px; font-weight: 700; letter-spacing: 1.65px; margin: 0 0 17px; }
 .story-content h1 { font: 600 clamp(38px, 4.2vw, 58px)/1.13 Manrope, sans-serif; letter-spacing: -2.7px; margin: 0; max-width: 510px; }
@@ -4816,3 +4817,26 @@ body:has(.research-shell.theme-light) {
     flex: 1 1 100%;
   }
 }
+
+.research-shell.theme-light .workspace-main :is(h1, h2, h3, h4, p, span, small, strong, em, time, label, li, dt, dd, th, td, a, button, output, legend, figcaption, input, textarea, select, option) {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+}
+.research-shell.theme-dark .workspace-main :is(h1, h2, h3, h4, p, span, small, strong, em, time, label, li, dt, dd, th, td, a, button, output, legend, figcaption, input, textarea, select, option) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+.research-shell.theme-light .workspace-main :is(.ticker-control button, .report-download, .notebook-footer button) {
+  background: #111111 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+.research-shell.theme-dark .workspace-main :is(.ticker-control button, .report-download, .notebook-footer button) {
+  background: #ffffff !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+.research-shell.theme-light .workspace-main .positive { color: #12643a !important; -webkit-text-fill-color: #12643a !important; }
+.research-shell.theme-light .workspace-main .negative { color: #8f1d1d !important; -webkit-text-fill-color: #8f1d1d !important; }
+.research-shell.theme-dark .workspace-main .positive { color: #71e5aa !important; -webkit-text-fill-color: #71e5aa !important; }
+.research-shell.theme-dark .workspace-main .negative { color: #ff9090 !important; -webkit-text-fill-color: #ff9090 !important; }

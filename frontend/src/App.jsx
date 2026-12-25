@@ -6,6 +6,16 @@ const IntelligenceCenter = lazy(() => import("./IntelligenceCenter.jsx").then(
   (module) => ({ default: module.IntelligenceCenter }),
 ));
 
+function BrandMark() {
+  return (
+    <svg className="brand-mark brand-mark-chart" viewBox="0 0 36 36" aria-hidden="true">
+      <path d="M9 25h3v4H9zm7-7h3v11h-3zm7-5h3v16h-3z" fill="#63d6a1" />
+      <path d="m8 20 7-6 5 3 8-8" fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+      <path d="M23 9h5v5" fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+    </svg>
+  );
+}
+
 function App() {
   const [mode, setMode] = useState("register");
   const [user, setUser] = useState(null);
@@ -72,7 +82,7 @@ function App() {
     <main className="page-shell auth-page">
       <section className="story-panel">
         <div className="brand">
-          <div className="brand-mark">S<span>.</span></div>
+          <BrandMark />
           <span>stockResearch</span>
         </div>
         <div className="story-content">
@@ -109,7 +119,7 @@ function App() {
       </section>
 
       <section className="form-panel">
-        <div className="mobile-brand"><div className="brand-mark">S<span>.</span></div><span>stockResearch</span></div>
+        <div className="mobile-brand"><BrandMark /><span>stockResearch</span></div>
         <div className="auth-card">
           <div className="auth-heading">
             <p className="eyebrow">{isRegister ? "GET STARTED" : "WELCOME BACK"}</p>
@@ -515,7 +525,7 @@ function ResearchWorkspace({ user, onLogout, error: accountError }) {
     <main className={`research-shell market-terminal theme-${theme}`}>
       <aside className="sidebar">
         <a className="workspace-brand" href="#overview" aria-label="stockResearch home">
-          <span className="brand-mark">S<span>.</span></span>
+          <BrandMark />
         </a>
         <nav className="sidebar-nav" aria-label="Workspace navigation">
           <a className="active" href="#overview" aria-label="Overview" title="Overview"><span>▦</span><small>Home</small></a>
